@@ -17,6 +17,8 @@ from ui_text import ERRORS, SCRIPT_TEXT, STAT_LABELS, TEXT, pick_lang, topics
 PHOTO_DIR = Path(__file__).with_name("static") / "photos"
 # 👍/👎 ratings on answers, one JSON object per line; kept out of git because it holds visitors' questions.
 FEEDBACK_FILE = Path(__file__).with_name("feedback") / "feedback.jsonl"
+# Every question and the answer it got, for reviewing user tests; also kept out of git. No IP address or cookie is stored.
+QUESTION_LOG = Path(__file__).with_name("feedback") / "questions.jsonl"
 TAIPEI = timezone(timedelta(hours=8))
 feedback_lock = threading.Lock()
 PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp"}
@@ -91,6 +93,16 @@ def save_feedback(record: dict, path: Path = FEEDBACK_FILE) -> None:
         file.write(line)
 
 
+def log_question(question: str, result: dict, lang: str, path: Path = QUESTION_LOG) -> None:
+    save_feedback({
+        "time": datetime.now(TAIPEI).isoformat(timespec="seconds"),
+        "lang": lang,
+        "question": question,
+        "answer": result.get("answer", ""),
+        "sources": [link["title"] for link in result.get("links", [])],
+    }, path)
+
+
 def request_lang() -> str:
     """The visitor's language: ?lang= on the page, the JSON body or form on the API, else the saved cookie."""
     body = request.get_json(silent=True) if request.is_json else None
@@ -98,7 +110,7 @@ def request_lang() -> str:
     return pick_lang(request.args.get("lang") or from_body or request.form.get("lang") or request.cookies.get("lang"))
 
 
-def create_app(assistant=None, feedback_file: Path = FEEDBACK_FILE):
+def create_app(assistant=None, feedback_file: Path = FEEDBACK_FILE, question_log: Path = QUESTION_LOG):
     app = Flask(__name__)
     app.request_class = ChatRequest
     app.config["MAX_CONTENT_LENGTH"] = 32768
@@ -155,10 +167,12 @@ def create_app(assistant=None, feedback_file: Path = FEEDBACK_FILE):
         if error:
             return error
         try:
-            return jsonify(assistant.answer(*parsed, request_lang()))
+            result = assistant.answer(*parsed, request_lang())
         except Exception as failure:
             app.logger.warning("Question processing failed (%s)", type(failure).__name__)
             return jsonify(error=ERRORS[request_lang()]["answer_failed"]), 503
+        log_question(parsed[0], result, request_lang(), question_log)
+        return jsonify(result)
 
     @app.post("/api/ask/stream")
     def ask_stream():
@@ -171,6 +185,8 @@ def create_app(assistant=None, feedback_file: Path = FEEDBACK_FILE):
         def lines():
             try:
                 for event in assistant.answer_stream(*parsed, lang):
+                    if "result" in event:
+                        log_question(parsed[0], event["result"], lang, question_log)
                     yield json.dumps(event, ensure_ascii=False) + "\n"
             except Exception as failure:
                 app.logger.warning("Question processing failed (%s)", type(failure).__name__)

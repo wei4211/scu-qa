@@ -60,6 +60,7 @@
 - **理解追問**：保留最近三輪對話，例如問完「大一要修哪些課？」再問「那大二呢？」也能接得上。
 - **延伸問題建議**：每次回答後提供 0～2 個「可以接著問」的問題，點一下就能繼續。
 - **回答回饋**：每則回答下方有 👍👎 按鈕，紀錄存在 `feedback/feedback.jsonl`，執行 `python feedback_report.py` 可看統計與被按 👎 的問題。
+- **提問紀錄**：每一題的提問與回答會匿名存到 `feedback/questions.jsonl`（不記錄 IP 或 Cookie，首頁有提示文字）；執行 `python export_questions.py` 可匯出成 Excel 可開的 `feedback/questions.csv`，方便整理使用者測試結果。
 - **結構化輸出**：模型以 JSON Schema 回傳 `answer`（正文）、`closing`（結語）、`link_ids`、`follow_ups`，網址由程式依段落 ID 還原，避免模型自行編造連結；結語獨立成欄位，確保每則回答都有自然的收尾。
 - **Few-shot 範例**：回答前先給模型看 4 組示範問答（資料充足、是非題、資料只夠回答一部分、離題問題），中英文各一套，讓語氣與格式更一致。
 
@@ -168,6 +169,7 @@ flowchart LR
 scu_qa/
 ├── app.py                 # Flask 入口：首頁、/api/ask、/api/feedback、/api/transcribe、語言切換、數據看板
 ├── feedback_report.py     # 統計 👍👎 回饋，列出被按 👎 的問題
+├── export_questions.py    # 把提問紀錄匯出成 CSV（附回答品質欄位）
 ├── assistant_service.py   # 回答規則（System Prompt）、英文改寫、呼叫 GPT、整理來源連結
 ├── retrieval.py           # ChromaDB 向量索引與混合檢索、本機試跑搜尋
 ├── sources.py             # 載入知識庫段落
@@ -387,7 +389,7 @@ python collect_sources.py
 ## 🔒 安全注意事項
 
 - **`.env` 不會被上傳**：已列在 `.gitignore`，請勿把 API 金鑰寫進程式碼或 commit。
-- **回饋紀錄不會被上傳**：`feedback/` 含使用者輸入的問題，也已列在 `.gitignore`。
+- **回饋與提問紀錄不會被上傳**：`feedback/` 含使用者輸入的問題，已列在 `.gitignore`。
 - 若金鑰不小心外洩，請立即到 OpenAI 後台停用並更換。
 - 前端一律以純文字顯示回答，避免 XSS；後端會檢查問題長度、對話格式與錄音大小。
 - Data Science 標誌與系上相關內容屬東吳大學資料科學系所有，正式公開使用前請先取得同意。
