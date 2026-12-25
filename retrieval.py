@@ -17,6 +17,10 @@ COURSE_PROGRAM = re.compile(r"(學士班|碩士班|碩士在職專班)｜\d{3}�
 TEACH_VERB = re.compile(r"教授(?=哪些|什麼|課|內容|的課)")
 # 「資科系的研究所可以去哪裡」 asks where graduates can study next, not where classes are held (「研究所在哪裡上課」).
 GRAD_SCHOOL_CHOICE = re.compile(r"研究所.{0,6}[去讀念唸考][哪那]")
+# 「有哪些必修課程？」 without a study year needs all four years; vector hits alone return only one or two of them.
+COURSE_LIST = re.compile(r"(必修|選修)")
+COURSE_LIST_ASK = re.compile(r"哪些|什麼|列出|全部|所有|四年|幾門")
+ONE_STUDY_YEAR = re.compile(r"[大碩][一二三四]|[一二三四]年級")
 # Topic words, as patterns: 「教授哪些課程」 uses 教授 as "to teach", so it does not ask for the list of professors.
 LIST_PAGES = {
     "跨域實驗室": re.compile(r"實驗室"),
@@ -143,11 +147,33 @@ class VectorSearch:
         asked = set(re.findall(r"(1\d\d)\s*(?:學年|年入學|級)", question)) & available
         return asked or ({max(available)} if available else set())
 
+    def _whole_course_list(self, question: str) -> list[Source]:
+        """Every 必修 (or 選修) passage of the asked programme and year, when no single study year is named."""
+        kinds = set(COURSE_LIST.findall(question))
+        if not kinds or not COURSE_LIST_ASK.search(question) or ONE_STUDY_YEAR.search(question):
+            return []
+        # A named course (「機器學習是必修嗎，要先修什麼」) is a question about that course, not the whole list.
+        if course_matches(question, self.sources.values(), limit=1):
+            return []
+        programs = self._course_programs(question)
+        years = self._course_years(question, programs)
+        listed = []
+        for item in self.sources.values():
+            program, year = COURSE_PROGRAM.search(item.title), COURSE_YEAR.search(item.title)
+            if program and program.group(1) in programs and year.group(1) in years:
+                last = item.title.rsplit("｜", 1)[-1]
+                if any(f"{kind}科目" in last for kind in kinds) or last == "畢業學分" or ("必修" in kinds and "必修" in last):
+                    listed.append(item)
+        return listed
+
     def search(self, question: str, limit: int = 6) -> list[Source]:
         # 「教授什麼／哪些課」 means "teach"; written as 教, it no longer pulls in the professors' profiles.
         question = TEACH_VERB.sub("教", question)
         if GRAD_SCHOOL_CHOICE.search(question):
             question = f"畢業後想考研究所，可以推甄哪些系所？{question}"
+        courses = self._whole_course_list(question)
+        if courses:
+            return courses
         if any(word in question for word in LIST_WORDS):
             for page, topics in LIST_PAGES.items():
                 if topics.search(question):
