@@ -15,6 +15,8 @@ GENERIC_TRIGRAMS = {"資料科", "料科學", "學年度", "必修科", "選修�
 COURSE_YEAR = re.compile(r"(\d{3})學年度入學")
 COURSE_PROGRAM = re.compile(r"(學士班|碩士班|碩士在職專班)｜\d{3}學年度入學")
 TEACH_VERB = re.compile(r"教授(?=哪些|什麼|課|內容|的課)")
+# 「資科系的研究所可以去哪裡」 asks where graduates can study next, not where classes are held (「研究所在哪裡上課」).
+GRAD_SCHOOL_CHOICE = re.compile(r"研究所.{0,6}[去讀念唸考][哪那]")
 # Topic words, as patterns: 「教授哪些課程」 uses 教授 as "to teach", so it does not ask for the list of professors.
 LIST_PAGES = {
     "跨域實驗室": re.compile(r"實驗室"),
@@ -144,6 +146,8 @@ class VectorSearch:
     def search(self, question: str, limit: int = 6) -> list[Source]:
         # 「教授什麼／哪些課」 means "teach"; written as 教, it no longer pulls in the professors' profiles.
         question = TEACH_VERB.sub("教", question)
+        if GRAD_SCHOOL_CHOICE.search(question):
+            question = f"畢業後想考研究所，可以推甄哪些系所？{question}"
         if any(word in question for word in LIST_WORDS):
             for page, topics in LIST_PAGES.items():
                 if topics.search(question):
