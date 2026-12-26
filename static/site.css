@@ -615,13 +615,16 @@ body:has(.chat.has-messages) main {
   border: 1px solid #d3dcf2;
   border-radius: 999px;
   background: rgb(255 255 255 / 72%);
-  font-size: .9375rem;
+  color: var(--accent);
   cursor: pointer;
   transition: background .2s ease, border-color .2s ease, transform .2s ease;
 }
+.feedback svg { width: 17px; height: 17px; }
+.feedback .down svg { transform: rotate(180deg); }
 .feedback button:not(:disabled):hover { border-color: #8fa2e6; transform: translateY(-1px); }
 .feedback button:disabled { cursor: default; opacity: .45; }
 .feedback button.chosen { opacity: 1; border-color: #5b6fd6; background: #e8edff; }
+.feedback .chosen path { fill: #c3cffb; }
 .follow-ups { margin-top: 12px; }
 .follow-ups button {
   border-color: #c9d5f0;

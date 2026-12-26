@@ -127,7 +127,10 @@ function message(text, question = false) {
   return { article, body, paragraph };
 }
 
-// "Was this answer helpful?" with 👍 / 👎; one rating per answer.
+// Line icon in the same style as the rest of the page; the "down" button shows it upside down.
+const THUMB_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 10.5 11 3.8c1.6 0 2.7 1.2 2.7 2.8v3h4.5a2 2 0 0 1 2 2.3l-1 6.4a2 2 0 0 1-2 1.7H7.5z"/><path d="M7.5 10.5H5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5 20h2.5"/></svg>';
+
+// "Was this answer helpful?" with thumbs up / down; one rating per answer.
 function feedbackBar(question, result) {
   const bar = document.createElement("div");
   bar.className = "feedback";
@@ -136,10 +139,11 @@ function feedbackBar(question, result) {
   const label = document.createElement("span");
   label.textContent = UI.feedback_ask;
   bar.append(label);
-  for (const [rating, icon, name] of [["up", "👍", UI.feedback_up], ["down", "👎", UI.feedback_down]]) {
+  for (const [rating, name] of [["up", UI.feedback_up], ["down", UI.feedback_down]]) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = icon;
+    button.className = rating;
+    button.innerHTML = THUMB_ICON;
     button.title = name;
     button.setAttribute("aria-label", name);
     button.addEventListener("click", async () => {
