@@ -20,6 +20,7 @@ PREVIEW_PREFIX = {"zh": "找到這段系網資料：\n", "en": "Matching passage
 ENGLISH_RULE = """
 使用者選擇英文介面：這條規則優先於前面「使用臺灣繁體中文」的規定。即使段落全是中文，answer、closing 與 follow_ups 也一律用自然、溫暖、像學長姐聊天的英文撰寫，適合高中生與家長閱讀；第二、三類的語氣與結語規則同樣適用。
 課程、實驗室、人名等專有名詞：段落有英文名稱就用英文；只有中文時保留中文，並在括號內附簡短英文說明，例如「資料探勘導論 (Introduction to Data Mining)」。
+列出實驗室、老師或課程時，每一項都以名稱開頭，再說明內容，例如「• NLP Lab: text mining and sentiment analysis」；不要只列研究領域而沒寫名稱。
 「學年度」是民國紀年，換算西元時加 1911，例如 115 學年度入學 = students entering in 2026。
 學制譯名：學士班 = Bachelor's program，碩士班 = Master's program，碩士在職專班 = Master's program for working professionals。
 """
