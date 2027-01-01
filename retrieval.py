@@ -21,6 +21,9 @@ GRAD_SCHOOL_CHOICE = re.compile(r"研究所.{0,6}[去讀念唸考][哪那]")
 COURSE_LIST = re.compile(r"(必修|選修)")
 COURSE_LIST_ASK = re.compile(r"哪些|什麼|列出|全部|所有|四年|幾門")
 ONE_STUDY_YEAR = re.compile(r"[大碩][一二三四]|[一二三四]年級")
+# Tuition and scholarship passages are short and easily missed, so they are always added when a question asks for them.
+TUITION = re.compile(r"學費|學雜費")
+SCHOLARSHIP = re.compile(r"獎學金|獎助學金|助學金")
 # Topic words, as patterns: 「教授哪些課程」 uses 教授 as "to teach", so it does not ask for the list of professors.
 LIST_PAGES = {
     "跨域實驗室": re.compile(r"實驗室"),
@@ -205,4 +208,12 @@ class VectorSearch:
             question, [item for item in self.sources.values() if wanted(item.id)]
         )]
         ids = list(dict.fromkeys([*named, *vector[:limit - len(keyword)], *keyword, *vector]))[:limit]
+        # Added on top of the limit, so they do not push other passages out.
+        extra = []
+        if TUITION.search(question):
+            extra += [item.id for item in self.sources.values()
+                      if item.title.startswith("學雜費｜") and item.title.rsplit("｜", 1)[-1] in programs]
+        if SCHOLARSHIP.search(question):
+            extra += [item.id for item in self.sources.values() if item.page == "獎助學金"]
+        ids = list(dict.fromkeys([*ids, *extra]))
         return [self.sources[key] for key in ids]
