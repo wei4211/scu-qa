@@ -15,6 +15,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from course_tables import PROGRAMS, course_passages
+from admission_scores import admission_records
 from tuition import SOURCE_PAGE as TUITION_PAGE, tuition_passages
 from sources import DATA_FILE
 
@@ -242,6 +243,8 @@ def collect():
                 "url": TUITION_PAGE, "text": text, "names": [], "links": [],
             }
         print(f"學雜費 {year}學年度（{pdf.name}）：{len(passages)} 段")
+    for record in admission_records():
+        records[record["id"]] = record
     temp = DATA_FILE.with_suffix(".tmp")
     temp.write_text(json.dumps(list(records.values()), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temp.replace(DATA_FILE)

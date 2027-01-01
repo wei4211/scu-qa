@@ -228,8 +228,7 @@ main {
   font-size: .6875rem;
   font-weight: 600;
   letter-spacing: .02em;
-  background: rgb(30 36 80 / 52%);
-  backdrop-filter: blur(4px);
+  background: rgb(30 36 80 / 60%);
 }
 .reel-placeholder {
   display: grid;
@@ -735,7 +734,7 @@ body::after {
     radial-gradient(closest-side, rgb(124 140 255 / 22%), transparent) 12% 72% / 46% 52% no-repeat,
     radial-gradient(closest-side, rgb(96 196 255 / 20%), transparent) 88% 30% / 44% 50% no-repeat,
     radial-gradient(closest-side, rgb(206 150 255 / 16%), transparent) 70% 95% / 40% 40% no-repeat;
-  filter: blur(10px);
+  will-change: transform;
   animation: aurora-drift 26s ease-in-out infinite alternate;
 }
 @keyframes aurora-drift {
@@ -750,12 +749,10 @@ body::after {
   opacity: .55;
 }
 .tech-backdrop svg { width: 100%; height: 100%; }
-.net-lines path { fill: none; stroke: #8d9be0; stroke-width: 1; stroke-dasharray: 5 7; animation: net-flow 18s linear infinite; }
-.net-nodes circle { fill: #6f7fe0; transform-box: fill-box; transform-origin: center; animation: node-pulse 4s ease-in-out infinite; }
-.net-nodes circle:nth-child(3n) { animation-delay: -1.3s; fill: #4fb3e8; }
-.net-nodes circle:nth-child(4n) { animation-delay: -2.6s; fill: #a77ce6; }
-@keyframes net-flow { to { stroke-dashoffset: -240; } }
-@keyframes node-pulse { 50% { transform: scale(1.7); opacity: .45; } }
+.net-lines path { fill: none; stroke: #8d9be0; stroke-width: 1; stroke-dasharray: 5 7; }
+.net-nodes circle { fill: #6f7fe0; }
+.net-nodes circle:nth-child(3n) { fill: #4fb3e8; }
+.net-nodes circle:nth-child(4n) { fill: #a77ce6; }
 body:has(.chat.has-messages) .tech-backdrop { opacity: .3; }
 
 /* ---------- Typewriter greeting ---------- */
@@ -776,8 +773,7 @@ body:has(.chat.has-messages) .tech-backdrop { opacity: .3; }
 
 /* ---------- Frosted glass input ---------- */
 .chat:not(.has-messages) .compose {
-  background: rgb(255 255 255 / 62%);
-  backdrop-filter: blur(16px) saturate(150%);
+  background: rgb(255 255 255 / 76%);
   border-color: rgb(160 178 226 / 75%);
 }
 
@@ -800,8 +796,7 @@ body:has(.chat.has-messages) .tech-backdrop { opacity: .3; }
   border-radius: 18px;
   background:
     radial-gradient(120% 90% at 0% 0%, hsl(var(--tone) 90% 92% / 70%), transparent 60%),
-    rgb(255 255 255 / 55%);
-  backdrop-filter: blur(14px) saturate(140%);
+    rgb(255 255 255 / 70%);
   box-shadow: 0 1px 0 rgb(255 255 255 / 70%) inset, 0 10px 28px rgb(52 72 150 / 10%), 0 0 0 1px rgb(150 168 220 / 28%);
   color: #26375e;
   text-align: start;
@@ -860,7 +855,7 @@ body:has(.chat.has-messages) .tech-backdrop { opacity: .3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::after, .net-lines path, .net-nodes circle { animation: none; }
+  body::after { animation: none; }
 }
 
 /* ---------- Side robots on wide screens: two large floating AI helpers, mirrored ---------- */
@@ -882,11 +877,18 @@ body:has(.chat.has-messages) .side-decor { display: none; }
 .bot { position: absolute; top: var(--bot-top); width: var(--bot-w); }
 .bot-left { --neon-a: #5a4dff; --neon-b: #b46cff; --glow: rgb(140 110 255 / 70%); right: calc(50% + var(--home-col) / 2 + var(--bot-gap)); }
 .bot-right { --neon-a: #0aa5ff; --neon-b: #34e0ff; --glow: rgb(40 190 255 / 70%); left: calc(50% + var(--home-col) / 2 + var(--bot-gap)); }
-.bot-svg { display: block; width: 100%; overflow: visible; }
+.bot::before {
+  content: "";
+  position: absolute;
+  inset: 2% 4% 12%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  opacity: .28;
+}
+.bot-svg { position: relative; display: block; width: 100%; overflow: visible; }
 .bot-right .bot-svg { transform: scaleX(-1); }
 
 /* Neon wireframe: glassy fills, glowing gradient outlines, light pulses running along the edges. */
-.bot-body { animation: bot-float 5s ease-in-out infinite; filter: drop-shadow(0 0 5px var(--glow)); }
+.bot-body { animation: bot-float 5s ease-in-out infinite; will-change: transform; }
 .bot-right .bot-body, .bot-right .bot-floor, .bot-right .bot-bubble { animation-delay: -2.5s; }
 .bot-line, .bot-joint, .bot-hand, .bot-holo { fill: rgb(255 255 255 / 22%); stroke-width: 2.4; stroke-linejoin: round; }
 .bot-left :is(.bot-line, .bot-joint, .bot-hand, .bot-holo, .bot-antenna, .tube-edge line) { stroke: url(#neon-left); }
@@ -895,12 +897,12 @@ body:has(.chat.has-messages) .side-decor { display: none; }
 .bot-grid ellipse, .bot-grid line { fill: none; stroke: var(--neon-a); stroke-width: 1; opacity: .35; }
 .bot-circuit path { fill: none; stroke: var(--neon-b); stroke-width: 1.6; stroke-linecap: round; opacity: .85; stroke-dasharray: 6 5; animation: circuit-run 2.4s linear infinite; }
 .bot-circuit circle { fill: var(--neon-b); }
-.bot-flow { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 26 520; animation: bot-flow 4s linear var(--d, 0s) infinite; filter: drop-shadow(0 0 6px var(--neon-b)); }
+.bot-flow { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 26 520; animation: bot-flow 4s linear var(--d, 0s) infinite; }
 .tube-edge line { stroke-width: 20; stroke-linecap: round; }
 .tube-core line { stroke: rgb(244 245 255 / 92%); stroke-width: 15; stroke-linecap: round; }
 .bot-visor { fill: rgb(18 24 70 / 88%); stroke: var(--neon-b); stroke-width: 2; }
 .bot-scan { fill: rgb(255 255 255 / 30%); animation: bot-scan 3.6s ease-in-out infinite; }
-.bot-eyes rect { fill: #9ff4ff; transform-box: fill-box; transform-origin: center; animation: bot-blink 5s ease-in-out infinite; filter: drop-shadow(0 0 6px #6fe6ff); }
+.bot-eyes rect { fill: #9ff4ff; transform-box: fill-box; transform-origin: center; animation: bot-blink 5s ease-in-out infinite; }
 .bot-right .bot-eyes rect { animation-delay: -2.2s; }
 .bot-smile { fill: none; stroke: #9ff4ff; stroke-width: 4; stroke-linecap: round; }
 .bot-antenna { stroke-width: 3; stroke-linecap: round; }
@@ -918,7 +920,7 @@ body:has(.chat.has-messages) .side-decor { display: none; }
 .bot-jet { transform-box: fill-box; transform-origin: center top; animation: bot-jet 1.1s ease-in-out infinite alternate; }
 .spark { fill: var(--neon-b); animation: spark 2.6s ease-in var(--d) infinite; }
 .bot-floor ellipse { fill: none; stroke: var(--neon-b); stroke-width: 2; opacity: .45; }
-.bot-floor { transform-box: fill-box; transform-origin: center; animation: bot-shadow 5s ease-in-out infinite; filter: drop-shadow(0 0 6px var(--glow)); }
+.bot-floor { transform-box: fill-box; transform-origin: center; animation: bot-shadow 5s ease-in-out infinite; }
 
 @keyframes bot-float { 50% { transform: translateY(-16px); } }
 @keyframes bot-shadow { 50% { transform: scale(.85); opacity: .55; } }
@@ -948,8 +950,7 @@ body:has(.chat.has-messages) .side-decor { display: none; }
   padding: 10px 17px;
   border: 1px solid rgb(255 255 255 / 85%);
   border-radius: 18px;
-  background: rgb(255 255 255 / 78%);
-  backdrop-filter: blur(12px);
+  background: rgb(255 255 255 / 92%);
   box-shadow: 0 10px 26px rgb(52 72 150 / 14%), 0 0 0 1px rgb(150 168 220 / 30%);
   color: #2c3d66;
   font-size: clamp(.875rem, .95vw, 1.0625rem);
@@ -1013,8 +1014,7 @@ body:has(.chat.has-messages) .side-decor { display: none; }
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 85%);
   border-radius: 18px;
-  background: rgb(255 255 255 / 50%);
-  backdrop-filter: blur(14px) saturate(140%);
+  background: rgb(255 255 255 / 66%);
   box-shadow: 0 1px 0 rgb(255 255 255 / 70%) inset, 0 10px 26px rgb(52 72 150 / 9%), 0 0 0 1px rgb(150 168 220 / 24%);
   text-align: center;
 }

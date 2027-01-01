@@ -24,6 +24,8 @@ ONE_STUDY_YEAR = re.compile(r"[大碩][一二三四]|[一二三四]年級")
 # Tuition and scholarship passages are short and easily missed, so they are always added when a question asks for them.
 TUITION = re.compile(r"學費|學雜費")
 SCHOLARSHIP = re.compile(r"獎學金|獎助學金|助學金")
+# 「錄取分數」「要幾級分」 need all three admission routes, unless the question is about a master's programme.
+ADMISSION_SCORE = re.compile(r"分數|幾分|\d\s*分(?!鐘|機)|級分|落點|分科測驗|會上嗎|[考申]得?上|最低錄取|錄取標準|錄取門檻|入學門檻|篩選標準|(好|難|容易)[考申錄]")
 # Topic words, as patterns: 「教授哪些課程」 uses 教授 as "to teach", so it does not ask for the list of professors.
 LIST_PAGES = {
     "跨域實驗室": re.compile(r"實驗室"),
@@ -215,5 +217,7 @@ class VectorSearch:
                       if item.title.startswith("學雜費｜") and item.title.rsplit("｜", 1)[-1] in programs]
         if SCHOLARSHIP.search(question):
             extra += [item.id for item in self.sources.values() if item.page == "獎助學金"]
+        if ADMISSION_SCORE.search(question) and "學士班" in programs:
+            extra += [item.id for item in self.sources.values() if item.page == "歷年錄取標準"]
         ids = list(dict.fromkeys([*ids, *extra]))
         return [self.sources[key] for key in ids]
