@@ -2,7 +2,7 @@
 
 <img src="static/img/datascience-logo.png" alt="Data Science" height="72">
 
-# 東吳大學資料科學系 智慧問答系統
+# 資己人｜東吳大學資料科學系智慧問答系統
 
 **SCU Data Science Smart Q&A — 讓高中生與家長用聊天的方式認識東吳資科**
 
@@ -187,10 +187,12 @@ scu_qa/
 │   │   └── 碩士在職專班/  # 111～115學年度.pdf、111／112學年度_文字版.csv
 │   └── 學雜費/            # 學校會計室的學雜費收費標準一覽表（只放最新一年）
 ├── templates/
-│   └── index.html         # 網頁模板
+│   ├── index.html         # 網頁模板
+│   └── _wordmark.html     # 「資己人」標誌圖形
 ├── static/
 │   ├── site.css           # 樣式與動畫
 │   ├── chat.js            # 問答、打字機、數字跳動、滑鼠光暈、機器人對話泡泡
+│   ├── wordmark.js        # 標誌動畫、機器人眼睛跟著滑鼠
 │   ├── voice.js           # 語音錄製
 │   ├── img/               # Data Science 標誌
 │   └── photos/            # 首頁照片帶（放入圖片即自動顯示）
