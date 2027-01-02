@@ -267,16 +267,6 @@ body:has(.chat.has-messages) .photo-reel { display: none; }
 .chat:not(.has-messages) .hero-copy { padding: 0; }
 .chat:not(.has-messages) .hero::after { content: none; }
 .chat:not(.has-messages) .hero h1 { font-size: clamp(2.6rem, 5.25vw, 5.1rem); }
-.chat:not(.has-messages) .hero h1 strong {
-  display: block;
-  margin-bottom: 9px;
-  font-size: .41em;
-  font-weight: 680;
-  letter-spacing: .06em;
-  line-height: 1.35;
-}
-.has-messages .hero h1 strong { font-weight: inherit; }
-.chat:not(.has-messages) .hero h1 span { margin-inline: auto; }
 .chat:not(.has-messages) .hero p {
   max-width: 34em;
   margin: 15px auto 0;
@@ -312,23 +302,6 @@ body:has(.chat.has-messages) .photo-reel { display: none; }
   line-height: 1.08;
   font-weight: 780;
   letter-spacing: -.055em;
-}
-
-.hero h1 span {
-  display: block;
-  padding-top: 5px;
-  color: var(--accent);
-  background: linear-gradient(100deg, #4a36b5 36%, #2867d2 45%, #b2f0ff 50%, #597ced 55%, #4a36b5 64%);
-  background-size: 260% 100%;
-  animation: title-color 3.6s linear infinite;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  width: fit-content;
-}
-
-@keyframes title-color {
-  0%, 10% { background-position: 100% 0; }
-  88%, 100% { background-position: 0 0; }
 }
 
 .hero p {
@@ -549,7 +522,6 @@ body:has(.chat.has-messages) main {
 
 .has-messages .hero-copy { padding: 0; }
 .has-messages .hero h1 { font-size: clamp(1.35rem, 3vw, 1.9rem); letter-spacing: -.035em; }
-.has-messages .hero h1 span { display: inline-block; padding: 0; margin-inline-start: .2em; }
 .has-messages .hero p, .has-messages .examples { display: none; }
 .has-messages #messages {
   display: block;
@@ -1169,3 +1141,55 @@ body:has(.chat.has-messages) .brand-logo { height: clamp(34px, 3.4vw, 46px); }
   .lang-switch { padding: 3px; }
   .lang-switch a { min-width: 0; height: 28px; padding: 0 9px; font-size: .8125rem; }
 }
+
+/* ---------- 資己人 logo (flying points and replay on click are in wordmark.js) ---------- */
+.wordmark {
+  position: relative;
+  display: block;
+  width: clamp(280px, 38vw, 450px);
+  max-width: calc(100vw - 48px);
+  margin: 4px auto 0;
+  cursor: pointer;
+}
+.wordmark svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+/* Same proportions as AREA in wordmark.js. */
+.wordmark canvas { position: absolute; left: -60%; top: -40%; width: 220%; height: 180%; pointer-events: none; }
+.mark-ji, .mark-ren { fill: #1e265c; stroke: #1e265c; stroke-width: 11; }
+.mark-zi { fill: #fff; stroke: #fff; stroke-width: 3; }
+.mark-line { fill: none; stroke: #5bc3e4; stroke-width: 18; stroke-linecap: round; }
+.mark-star { fill: #f6c04f; }
+.mark-part, .mark-star { transform-box: fill-box; transform-origin: 50% 90%; transition: translate .35s cubic-bezier(.3, 2.2, .5, 1), rotate .35s cubic-bezier(.3, 2.2, .5, 1); }
+.mark-bubble { transform-origin: 15% 100%; }
+.mark-star { transform-origin: center; }
+
+/* Arrival: bubble, 己, 人 pop in from left to right, the line is drawn, the stars spin in. Then small idle moves. */
+.is-playing .mark-bubble { animation: mark-pop .65s cubic-bezier(.3, 1.7, .5, 1) .5s backwards, mark-nod 6s ease-in-out 3s infinite; }
+.is-playing .mark-ji { animation: mark-drop .6s cubic-bezier(.3, 1.6, .5, 1) .75s backwards, mark-hop 6s ease-in-out 3.25s infinite; }
+.is-playing .mark-ren { animation: mark-drop .6s cubic-bezier(.3, 1.6, .5, 1) .92s backwards, mark-hop 6s ease-in-out 3.45s infinite; }
+.is-playing .mark-line { stroke-dasharray: 1 1.2; animation: mark-draw .55s ease-out 1.3s backwards; }
+.is-playing .mark-star { animation: mark-spin .7s cubic-bezier(.3, 1.7, .5, 1) 1.55s backwards, mark-twinkle 3s ease-in-out 2.6s infinite; }
+.is-playing .mark-star-b { animation-delay: 1.8s, 4.1s; }
+@keyframes mark-pop { from { transform: scale(0) rotate(-25deg); } }
+@keyframes mark-drop { from { transform: translateY(-90px) scale(.5); opacity: 0; } }
+@keyframes mark-draw { 0% { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes mark-spin { from { transform: scale(0) rotate(-180deg); } }
+@keyframes mark-nod { 0%, 16%, 100% { transform: rotate(0); } 4% { transform: rotate(-5deg); } 8% { transform: rotate(4deg); } 12% { transform: rotate(-2deg); } }
+@keyframes mark-hop { 0%, 12%, 100% { transform: translateY(0); } 5% { transform: translateY(-16px); } 9% { transform: translateY(3px); } }
+@keyframes mark-twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(.72) rotate(18deg); } }
+@media (hover: hover) {
+  .mark-bubble:hover { translate: 0 -10px; rotate: -5deg; }
+  .mark-ji:hover { translate: 0 -14px; rotate: -4deg; }
+  .mark-ren:hover { translate: 0 -14px; rotate: 5deg; }
+}
+
+.has-messages .hero h1 { display: flex; }
+.has-messages .wordmark { width: 120px; margin: 0; cursor: auto; pointer-events: none; }
+.has-messages .wordmark canvas { display: none; }
+@media (min-width: 1100px) { .has-messages .wordmark { width: 170px; } }
+
+/* The wordmark's canvas is wider than a phone; do not let it widen the page. */
+body { overflow-x: clip; }
+@media (max-width: 400px) { .top-links { gap: 4px; } }
+
+/* Robots' eyes follow the mouse (set in wordmark.js). */
+.bot-eyes { transform: translate(var(--look-x, 0), var(--look-y, 0)); transition: transform .18s ease-out; }

@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f8ff">
   <title>{{ t.page_title }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='site.css', v='smooth-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css', v='zijiren-9') }}">
   <script>window.UI = {{ js_text|tojson }};</script>
   <script src="{{ url_for('static', filename='voice.js', v='i18n-1') }}" defer></script>
-  <script src="{{ url_for('static', filename='chat.js', v='thumbs-1') }}" defer></script>
+  <script src="{{ url_for('static', filename='chat.js', v='zijiren-9') }}" defer></script>
+  <script src="{{ url_for('static', filename='wordmark.js', v='zijiren-9') }}" defer></script>
 </head>
 <body>
   <div class="cursor-glow" aria-hidden="true"></div>
@@ -170,7 +171,7 @@
     <section class="chat" aria-labelledby="page-title" data-voice-enabled="{{ 'false' if preview else 'true' }}">
       <div class="hero">
         <div class="hero-copy">
-          <h1 id="page-title"><strong>{{ t.title_small }}</strong><span>{{ t.title_big }}</span></h1>
+          <h1 id="page-title"><span class="sr-only">{{ t.title }}</span>{% include "_wordmark.html" %}</h1>
           <p class="greeting"><span class="sr-only">{{ t.greeting }}</span><span class="typed-ghost" aria-hidden="true">{{ t.greeting }}</span><span class="typed" aria-hidden="true">{{ t.greeting }}</span></p>
         </div>
       </div>

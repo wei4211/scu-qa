@@ -93,7 +93,8 @@ if (typed && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setTimeout(() => typed.classList.remove("typing"), 2400);
     }
   };
-  setTimeout(step, 450);
+  // Wait until the wordmark above has come together.
+  setTimeout(step, 1900);
 }
 
 function resizeInput() {
